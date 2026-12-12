@@ -1115,10 +1115,12 @@ function cancelBooking(bookingId, studentId, pin) {
 
       if (rId !== bIdTrim) continue;
 
+      const isAdminMasterPin = (pinTrim === 'rxcu' || pinTrim === 'ple2569' || pinTrim === 'maxnum');
+
       if (status === 'cancelled') {
         return { success: false, error: 'การจองนี้ถูกยกเลิกไปแล้ว' };
       }
-      if (status === 'checked_in') {
+      if (status === 'checked_in' && !isAdminMasterPin) {
         return { success: false, error: 'การจองนี้ยืนยันเข้าใช้งานแล้ว ไม่สามารถยกเลิกได้' };
       }
 
@@ -1158,12 +1160,12 @@ function cancelBooking(bookingId, studentId, pin) {
 
       // กรณีปกติ: ตรวจสอบรหัสนิสิตและ PIN
       const idList = rSids.split(',').map(s => s.trim());
-      if (rBy !== sidTrim && !idList.includes(sidTrim)) {
+      if (!isAdminMasterPin && rBy !== sidTrim && !idList.includes(sidTrim)) {
         return { success: false, error: 'รหัสนิสิตไม่ตรงกับสมาชิกในการจองนี้ (หากเกิน 15 นาทีแล้วจึงจะสามารถกดยกเลิกแทนได้)' };
       }
 
-      // ตรวจสอบรหัส PIN 4 หลัก (ยอมรับ PIN ตรงกัน หรือ Master Admin Passcode 'rxcu')
-      if (rPin && rPin !== '' && pinTrim !== 'rxcu' && pinTrim !== rPin) {
+      // ตรวจสอบรหัส PIN 4 หลัก (ยอมรับ PIN ตรงกัน หรือ Master Admin Passcode)
+      if (rPin && rPin !== '' && !isAdminMasterPin && pinTrim !== rPin) {
         return { success: false, error: '❌ รหัส PIN 4 หลักไม่ถูกต้อง ไม่สามารถยกเลิกได้' };
       }
 
